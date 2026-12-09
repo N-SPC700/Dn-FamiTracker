@@ -63,6 +63,8 @@ add_executable(${exe}
         Source/APU/nsfplay/xgm/devices/Sound/nes_apu.h
         Source/APU/nsfplay/xgm/devices/Sound/nes_dmc.cpp
         Source/APU/nsfplay/xgm/devices/Sound/nes_dmc.h
+        Source/APU/nsfplay/xgm/devices/Sound/nes_f4a.cpp
+        Source/APU/nsfplay/xgm/devices/Sound/nes_f4a.h
 
         # Libraries
         Source/Blip_Buffer/Blip_Buffer.cpp
@@ -157,6 +159,8 @@ add_executable(${exe}
         Source/APU/APU.h
         Source/APU/Channel.h
         Source/APU/ChannelLevelState.h
+        Source/APU/F4A.cpp
+        Source/APU/F4A.h
         Source/APU/FDS.cpp
         Source/APU/FDS.h
         Source/APU/Mixer.cpp
@@ -212,6 +216,8 @@ add_executable(${exe}
         Source/ChannelsN163.h
         Source/ChannelsS5B.cpp
         Source/ChannelsS5B.h
+        Source/ChannelsF4A.cpp
+        Source/ChannelsF4A.h
         Source/ChannelState.cpp
         Source/ChannelState.h
         Source/ChannelsVRC6.cpp
@@ -326,6 +332,8 @@ add_executable(${exe}
         Source/InstHandlerDPCM.h
         Source/InstHandlerVRC7.cpp
         Source/InstHandlerVRC7.h
+        Source/InstHandlerF4A.cpp
+        Source/InstHandlerF4A.h
         Source/Instrument.cpp
         Source/Instrument.h
         Source/Instrument2A03.cpp
@@ -342,6 +350,8 @@ add_executable(${exe}
         Source/InstrumentEditorN163Wave.h
         Source/InstrumentEditorSeq.cpp
         Source/InstrumentEditorSeq.h
+        Source/InstrumentEditorF4A.cpp
+        Source/InstrumentEditorF4A.h
         Source/InstrumentEditorVRC7.cpp
         Source/InstrumentEditorVRC7.h
         Source/InstrumentEditPanel.cpp
@@ -362,6 +372,8 @@ add_executable(${exe}
         Source/InstrumentRecorder.h
         Source/InstrumentS5B.cpp
         Source/InstrumentS5B.h
+        Source/InstrumentF4A.cpp
+        Source/InstrumentF4A.h
         Source/InstrumentVRC6.cpp
         Source/InstrumentVRC6.h
         Source/InstrumentVRC7.cpp

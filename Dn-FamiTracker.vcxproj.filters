@@ -354,6 +354,9 @@
     <ClCompile Include="Source\InstrumentEditorN163Wave.cpp">
       <Filter>Source Files\Dialog Boxes\Instrument\Instrument panels</Filter>
     </ClCompile>
+    <ClCompile Include="Source\InstrumentEditorF4A.cpp">
+      <Filter>Source Files\Dialog Boxes\Instrument\Instrument panels</Filter>
+    </ClCompile>
     <ClCompile Include="Source\InstrumentEditorVRC7.cpp">
       <Filter>Source Files\Dialog Boxes\Instrument\Instrument panels</Filter>
     </ClCompile>
@@ -423,6 +426,9 @@
     <ClCompile Include="Source\InstrumentS5B.cpp">
       <Filter>Source Files\Document Data Types\Instruments</Filter>
     </ClCompile>
+    <ClCompile Include="Source\InstrumentF4A.cpp">
+      <Filter>Source Files\Document Data Types\Instruments</Filter>
+    </ClCompile>
     <ClCompile Include="Source\InstrumentVRC6.cpp">
       <Filter>Source Files\Document Data Types\Instruments</Filter>
     </ClCompile>
@@ -459,6 +465,9 @@
     <ClCompile Include="Source\APU\MMC5.cpp">
       <Filter>Source Files\Sound Driver\Emulation\Sound Chips</Filter>
     </ClCompile>
+    <ClCompile Include="Source\APU\F4A.cpp">
+      <Filter>Source Files\Sound Driver\Emulation\Sound Chips</Filter>
+    </ClCompile>
     <ClCompile Include="Source\APU\N163.cpp">
       <Filter>Source Files\Sound Driver\Emulation\Sound Chips</Filter>
     </ClCompile>
@@ -487,6 +496,9 @@
       <Filter>Source Files\Sound Driver\Channels</Filter>
     </ClCompile>
     <ClCompile Include="Source\ChannelsS5B.cpp">
+      <Filter>Source Files\Sound Driver\Channels</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChannelsF4A.cpp">
       <Filter>Source Files\Sound Driver\Channels</Filter>
     </ClCompile>
     <ClCompile Include="Source\ChannelsVRC6.cpp">
@@ -580,6 +592,9 @@
       <Filter>Source Files\Sound Driver\Instruments</Filter>
     </ClCompile>
     <ClCompile Include="Source\InstHandlerVRC7.cpp">
+      <Filter>Source Files\Sound Driver\Instruments</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\InstHandlerF4A.cpp">
       <Filter>Source Files\Sound Driver\Instruments</Filter>
     </ClCompile>
     <ClCompile Include="Source\SeqInstHandlerFDS.cpp">
@@ -747,6 +762,9 @@
     <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_mmc5.cpp">
       <Filter>Source Files\Sound Driver\Emulation\Sound Chips\External\nsfplay</Filter>
     </ClCompile>
+    <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_f4a.cpp">
+      <Filter>Source Files\Sound Driver\Emulation\Sound Chips\External\nsfplay</Filter>
+    </ClCompile>
     <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_vrc6.cpp">
       <Filter>Source Files\Sound Driver\Emulation\Sound Chips\External\nsfplay</Filter>
     </ClCompile>
@@ -794,6 +812,9 @@
     <ClInclude Include="Source\APU\MMC5.h">
       <Filter>Header Files\Sound Driver Headers\Emulation Headers\Sound Chip Headers</Filter>
     </ClInclude>
+    <ClInclude Include="Source\APU\F4A.h">
+      <Filter>Header Files\Sound Driver Headers\Emulation Headers\Sound Chip Headers</Filter>
+    </ClInclude>
     <ClInclude Include="Source\APU\N163.h">
       <Filter>Header Files\Sound Driver Headers\Emulation Headers\Sound Chip Headers</Filter>
     </ClInclude>
@@ -822,6 +843,9 @@
       <Filter>Header Files\Sound Driver Headers\Channels Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\ChannelsS5B.h">
+      <Filter>Header Files\Sound Driver Headers\Channels Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ChannelsF4A.h">
       <Filter>Header Files\Sound Driver Headers\Channels Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\ChannelsVRC6.h">
@@ -924,6 +948,9 @@
       <Filter>Header Files\Dialog Boxes Headers\Instrument Headers\Instrument dialog</Filter>
     </ClInclude>
     <ClInclude Include="Source\InstrumentEditorN163Wave.h">
+      <Filter>Header Files\Dialog Boxes Headers\Instrument Headers\Instrument dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\InstrumentEditorF4A.h">
       <Filter>Header Files\Dialog Boxes Headers\Instrument Headers\Instrument dialog</Filter>
     </ClInclude>
     <ClInclude Include="Source\InstrumentEditorVRC7.h">
@@ -1091,6 +1118,9 @@
     <ClInclude Include="Source\InstHandlerVRC7.h">
       <Filter>Header Files\Sound Driver Headers\Instruments Headers</Filter>
     </ClInclude>
+    <ClInclude Include="Source\InstHandlerF4A.h">
+      <Filter>Header Files\Sound Driver Headers\Instruments Headers</Filter>
+    </ClInclude>
     <ClInclude Include="Source\ChannelHandlerInterface.h">
       <Filter>Header Files\Sound Driver Headers\Channels Headers</Filter>
     </ClInclude>
@@ -1149,6 +1179,9 @@
       <Filter>Header Files\Document Data Type Headers\Instrument Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\InstrumentS5B.h">
+      <Filter>Header Files\Document Data Type Headers\Instrument Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\InstrumentF4A.h">
       <Filter>Header Files\Document Data Type Headers\Instrument Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\InstrumentVRC6.h">
@@ -1488,6 +1521,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_mmc5.h">
+      <Filter>Header Files\Sound Driver Headers\Emulation Headers\Sound Chip Headers\External\nsfplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_f4a.h">
       <Filter>Header Files\Sound Driver Headers\Emulation Headers\Sound Chip Headers\External\nsfplay</Filter>
     </ClInclude>
     <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_vrc6.h">
