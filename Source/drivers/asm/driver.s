@@ -44,6 +44,13 @@ ENABLE_ROW_SKIP = 1		; Enable this to add code for seeking to a row > 0 when usi
 ;USE_N163 = 1			; Enable this to include N163 code
 ;USE_S5B  = 1			; Enable this to include 5B code
 ;USE_ALL  = 1			;;; ;; ; All expansion chips, always assumes 8 N163 channels
+;USE_F4A  = 1			; Enable this to include the F4A (Famicom 4bit ADPCM) channel after DPCM
+;USE_ALLF4A = 1			; USE_ALL + USE_F4A
+
+.if .defined(USE_ALLF4A)
+	USE_ALL = 1
+	USE_F4A = 1
+.endif
 
 ;USE_MMC5_MULTIPLIER = 1	;;; ;; ; optimize multiplication using MMC5 hardware multiplier
 
@@ -102,6 +109,7 @@ CH_COUNT_N163 = NAMCO_CHANNELS * .defined(USE_N163)
 CH_COUNT_FDS  = 1 * .defined(USE_FDS)
 CH_COUNT_S5B  = 3 * .defined(USE_S5B)
 CH_COUNT_VRC7 = 6 * .defined(USE_VRC7)
+CH_COUNT_F4A  = 1 * .defined(USE_F4A)
 
 APU_OFFSET  = 0
 MMC5_OFFSET = CH_COUNT_2A03 + APU_OFFSET
@@ -114,7 +122,8 @@ DPCM_OFFSET = CH_COUNT_VRC7 + VRC7_OFFSET
 
 EFF_CHANS   = DPCM_OFFSET							; # of channels using vibrato & arpeggio effects (not used by DPCM)
 WAVE_CHANS  = DPCM_OFFSET - CH_COUNT_VRC7
-CHANNELS	= DPCM_OFFSET + .defined(USE_DPCM)
+F4A_OFFSET  = DPCM_OFFSET + .defined(USE_DPCM)		; F4A is always the last channel, after DPCM
+CHANNELS	= F4A_OFFSET + CH_COUNT_F4A
 
 ;.if .defined(ENABLE_SFX)
 ;	SFX_CHANS		= CHANNELS * 2
@@ -144,6 +153,7 @@ CHANNELS	= DPCM_OFFSET + .defined(USE_DPCM)
 	CHAN_MMC5	; used
 	CHAN_N163	; used
 	CHAN_S5B 	; used
+	CHAN_F4A	; used
 .endenum		; ;; ;;;
 
 .enum
@@ -432,7 +442,17 @@ var_ch_TremoloResult:   .res EFF_CHANS
 ;var_ch_TremoloParam:	.res EFF_CHANS
 
 ECHO_BUFFER_LENGTH = 3								;;; ;; ; Echo buffer
+.if .defined(USE_F4A)
+; F4A: the extra channel does not fit into the internal RAM of the larger variants, so the echo buffer is in WRAM
+.segment "WRAM"
 var_ch_EchoBuffer:		.res (ECHO_BUFFER_LENGTH + 1) * CHANNELS
+.segment "BSS"
+var_f4a_InstLo:			.res 1						; F4A instrument record address
+var_f4a_InstHi:			.res 1						; 0 = no instrument selected yet
+var_f4a_Playing:		.res 1						; nonzero while a sample is started (RESET is only written then)
+.else
+var_ch_EchoBuffer:		.res (ECHO_BUFFER_LENGTH + 1) * CHANNELS
+.endif
 
 ; End of variable space
 last_bss_var:			.res 1						; Not used
@@ -555,6 +575,9 @@ ft_enable_channel:
 	.include "effects.s"
 	.include "instrument.s"
 	.include "apu.s"
+.if .defined(USE_F4A)
+	.include "f4a.s"
+.endif
 
 .if .defined(USE_VRC6)
 	.include "vrc6.s"
@@ -621,6 +644,9 @@ ft_channel_type: ;; Patch
 .if .defined(USE_DPCM)
 	.byte CHAN_DPCM
 .endif
+.if .defined(USE_F4A)
+	.byte CHAN_F4A
+.endif
 
 .if MULTICHIP		;;; ;; ;
 	.if .defined(USE_AUX_DATA) .and .defined(USE_ALL)
@@ -651,6 +677,9 @@ ft_channel_type: ;; Patch
 				.byte .defined(USE_VRC7)
 			.endrep
 			.if .defined(USE_DPCM)
+				.byte 1
+			.endif
+			.if .defined(USE_F4A)
 				.byte 1
 			.endif
 		.endif

@@ -44,6 +44,7 @@ const LPTSTR CExportDialog::DEFAULT_EXPORT_NAMES[] = {
 	_T("BIN - Raw music data"),
 	_T("PRG - Clean 32kB ROM image"),
 	_T("ASM - Assembly source"),
+	_T("NSFP - NSF with the F4A sample bank"),		// added last: the indices above are used elsewhere
 };
 
 const exportFunc_t CExportDialog::DEFAULT_EXPORT_FUNCS[] = {
@@ -54,9 +55,10 @@ const exportFunc_t CExportDialog::DEFAULT_EXPORT_FUNCS[] = {
 	&CExportDialog::CreateBIN,
 	&CExportDialog::CreatePRG,
 	&CExportDialog::CreateASM,
+	&CExportDialog::CreateNSFP,
 };
 
-const int CExportDialog::DEFAULT_EXPORTERS = 7;		// !! !!
+const int CExportDialog::DEFAULT_EXPORTERS = 8;		// !! !!
 
 // Remember last option when dialog is closed
 int CExportDialog::m_iExportOption = 0;
@@ -65,6 +67,7 @@ int CExportDialog::m_iExportOption = 0;
 LPCTSTR CExportDialog::NSF_FILTER[]   = { _T("NSF file (*.nsf)"), _T(".nsf") };
 LPCTSTR CExportDialog::NSFE_FILTER[]  = { _T("NSFe file (*.nsfe)"), _T(".nsfe") };		// // //
 LPCTSTR CExportDialog::NSF2_FILTER[] = { _T("NSF2 file (*.nsf)"), _T(".nsf") };		// !! !!
+LPCTSTR CExportDialog::NSFP_FILTER[] = { _T("NSFP file (*.nsfp)"), _T(".nsfp") };
 LPCTSTR CExportDialog::NES_FILTER[]   = { _T("NES ROM image (*.nes)"), _T(".nes") };
 LPCTSTR CExportDialog::RAW_FILTER[]   = { _T("Raw song data (*.bin)"), _T(".bin") };
 LPCTSTR CExportDialog::DPCMS_FILTER[] = { _T("DPCM sample bank (*.bin)"), _T(".bin") };
@@ -186,17 +189,19 @@ BOOL CExportDialog::OnInitDialog()
 
 void CExportDialog::OnBnClickedExport()
 {
-	// the F4A channel has no 6502 driver yet: an export would silently drop it
-	if (CFamiTrackerDoc::GetDoc()->ExpansionEnabled(SNDCHIP_F4A)) {
-		AfxMessageBox(_T("Exporting modules that use the F4A chip is not supported yet."), MB_ICONERROR);
-		return;
-	}
-
 	CComboBox *pTypeCombo = static_cast<CComboBox*>(GetDlgItem(IDC_TYPE));
 	CString ItemText;
 
 	m_iExportOption = pTypeCombo->GetCurSel();
 	pTypeCombo->GetLBText(m_iExportOption, ItemText);
+
+	// The F4A channel only has a 6502 driver in the NSF (with the PVI file next to it) and NSFP exports:
+	// any other format would silently drop it
+	if (CFamiTrackerDoc::GetDoc()->ExpansionEnabled(SNDCHIP_F4A) &&
+		ItemText.Compare(DEFAULT_EXPORT_NAMES[0]) && ItemText.Compare(DEFAULT_EXPORT_NAMES[7])) {
+		AfxMessageBox(_T("Modules that use the F4A chip can only be exported as NSF (with the .pvi file next to it) or NSFP."), MB_ICONERROR);
+		return;
+	}
 
 	// Check built in exporters
 	for (int i = 0; i < DEFAULT_EXPORTERS; ++i) {
@@ -332,6 +337,48 @@ void CExportDialog::CreateNSF2()
 	CWaitCursor wait;
 
 	Compiler.ExportNSF2(FileDialog.GetPathName(), MachineType);
+
+	theApp.GetSettings()->SetPath(FileDialog.GetPathName(), PATH_NSF);
+}
+
+void CExportDialog::CreateNSFP()
+{
+	CFamiTrackerDoc *pDoc = CFamiTrackerDoc::GetDoc();
+	CString	DefFileName = pDoc->GetFileTitle();
+	CCompiler Compiler(pDoc, new CEditLog(GetDlgItem(IDC_OUTPUT)));
+	CString Name, Artist, Copyright;
+	CString filter = LoadDefaultFilter(NSFP_FILTER[0], NSFP_FILTER[1]);
+	int MachineType = 0;
+
+	// Collect header info
+	GetDlgItemText(IDC_NAME, Name);
+	GetDlgItemText(IDC_ARTIST, Artist);
+	GetDlgItemText(IDC_COPYRIGHT, Copyright);
+
+	if (IsDlgButtonChecked(IDC_NTSC) != 0)
+		MachineType = 0;
+	else if (IsDlgButtonChecked(IDC_PAL) != 0)
+		MachineType = 1;
+	else if (IsDlgButtonChecked(IDC_DUAL) != 0)
+		MachineType = 2;
+
+	USES_CONVERSION;
+
+	pDoc->SetSongName(T2A(Name.GetBuffer()));
+	pDoc->SetSongArtist(T2A(Artist.GetBuffer()));
+	pDoc->SetSongCopyright(T2A(Copyright.GetBuffer()));
+
+	CFileDialog FileDialog(FALSE, NSFP_FILTER[1], DefFileName, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT, filter);
+
+	FileDialog.m_pOFN->lpstrInitialDir = theApp.GetSettings()->GetPath(PATH_NSF);
+
+	if (FileDialog.DoModal() == IDCANCEL)
+		return;
+
+	// Display wait cursor
+	CWaitCursor wait;
+
+	Compiler.ExportNSFP(FileDialog.GetPathName(), MachineType);
 
 	theApp.GetSettings()->SetPath(FileDialog.GetPathName(), PATH_NSF);
 }

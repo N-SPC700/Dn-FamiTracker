@@ -747,6 +747,8 @@
     <ClInclude Include="Source\ChannelState.h" />
     <ClInclude Include="Source\drivers\drv_2a03.h" />
     <ClInclude Include="Source\drivers\drv_all.h" />
+    <ClInclude Include="Source\drivers\drv_allf4a.h" />
+    <ClInclude Include="Source\drivers\drv_f4a.h" />
     <ClInclude Include="Source\drivers\drv_fds.h" />
     <ClInclude Include="Source\drivers\drv_mmc5.h" />
     <ClInclude Include="Source\drivers\drv_n163.h" />
@@ -782,6 +784,7 @@
     <ClInclude Include="Source\InstrumentRecorder.h" />
     <ClInclude Include="Source\InstrumentS5B.h" />
     <ClInclude Include="Source\InstrumentF4A.h" />
+    <ClInclude Include="Source\Nsfp.h" />
     <ClInclude Include="Source\InstrumentVRC6.h" />
     <ClInclude Include="Source\InstrumentVRC7.h" />
     <ClInclude Include="Source\ModuleException.h" />
@@ -993,6 +996,7 @@
     <None Include="res\MainToolbar-16.bmp" />
     <None Include="res\MainToolbar-256.bmp" />
     <None Include="Source\drivers\asm\apu.s" />
+    <None Include="Source\drivers\asm\f4a.s" />
     <None Include="Source\drivers\asm\build\build_engine.py">
       <FileType>Document</FileType>
     </None>
@@ -1000,8 +1004,8 @@
       <FileType>Document</FileType>
       <Command>call $(SolutionDir)Source\drivers\build.cmd</Command>
       <Message>Building NSF driver headers.</Message>
-      <Outputs>$(SolutionDir)Source\drivers\drv_2a03.h;$(SolutionDir)Source\drivers\drv_all.h;$(SolutionDir)Source\drivers\drv_fds.h;$(SolutionDir)Source\drivers\drv_mmc5.h;$(SolutionDir)Source\drivers\drv_n163.h;$(SolutionDir)Source\drivers\drv_s5b.h;$(SolutionDir)Source\drivers\drv_vrc6.h;$(SolutionDir)Source\drivers\drv_vrc7.h;%(Outputs)</Outputs>
-      <AdditionalInputs>$(SolutionDir)Source\drivers\asm\longbranch.mac;$(SolutionDir)Source\drivers\asm\init.s;$(SolutionDir)Source\drivers\asm\player.s;$(SolutionDir)Source\drivers\asm\effects.s;$(SolutionDir)Source\drivers\asm\instrument.s;$(SolutionDir)Source\drivers\asm\apu.s;$(SolutionDir)Source\drivers\asm\vrc6.s;$(SolutionDir)Source\drivers\asm\vrc7.s;$(SolutionDir)Source\drivers\asm\mmc5.s;$(SolutionDir)Source\drivers\asm\fds.s;$(SolutionDir)Source\drivers\asm\n163.s;$(SolutionDir)Source\drivers\asm\s5b.s;$(SolutionDir)Source\drivers\asm\periods.s;$(SolutionDir)Source\drivers\asm\vibrato.s;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs>$(SolutionDir)Source\drivers\drv_2a03.h;$(SolutionDir)Source\drivers\drv_all.h;$(SolutionDir)Source\drivers\drv_allf4a.h;$(SolutionDir)Source\drivers\drv_f4a.h;$(SolutionDir)Source\drivers\drv_fds.h;$(SolutionDir)Source\drivers\drv_mmc5.h;$(SolutionDir)Source\drivers\drv_n163.h;$(SolutionDir)Source\drivers\drv_s5b.h;$(SolutionDir)Source\drivers\drv_vrc6.h;$(SolutionDir)Source\drivers\drv_vrc7.h;%(Outputs)</Outputs>
+      <AdditionalInputs>$(SolutionDir)Source\drivers\asm\longbranch.mac;$(SolutionDir)Source\drivers\asm\init.s;$(SolutionDir)Source\drivers\asm\player.s;$(SolutionDir)Source\drivers\asm\effects.s;$(SolutionDir)Source\drivers\asm\instrument.s;$(SolutionDir)Source\drivers\asm\apu.s;$(SolutionDir)Source\drivers\asm\f4a.s;$(SolutionDir)Source\drivers\asm\vrc6.s;$(SolutionDir)Source\drivers\asm\vrc7.s;$(SolutionDir)Source\drivers\asm\mmc5.s;$(SolutionDir)Source\drivers\asm\fds.s;$(SolutionDir)Source\drivers\asm\n163.s;$(SolutionDir)Source\drivers\asm\s5b.s;$(SolutionDir)Source\drivers\asm\periods.s;$(SolutionDir)Source\drivers\asm\vibrato.s;%(AdditionalInputs)</AdditionalInputs>
       <BuildInParallel>true</BuildInParallel>
     </CustomBuild>
     <None Include="Source\drivers\asm\effects.s" />

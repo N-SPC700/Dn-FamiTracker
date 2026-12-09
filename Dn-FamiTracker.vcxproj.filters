@@ -1184,6 +1184,9 @@
     <ClInclude Include="Source\InstrumentF4A.h">
       <Filter>Header Files\Document Data Type Headers\Instrument Headers</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Nsfp.h">
+      <Filter>Header Files\Export Headers</Filter>
+    </ClInclude>
     <ClInclude Include="Source\InstrumentVRC6.h">
       <Filter>Header Files\Document Data Type Headers\Instrument Headers</Filter>
     </ClInclude>
@@ -1212,6 +1215,12 @@
       <Filter>Header Files\Export Headers\NSF Driver Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\drivers\drv_all.h">
+      <Filter>Header Files\Export Headers\NSF Driver Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\drivers\drv_allf4a.h">
+      <Filter>Header Files\Export Headers\NSF Driver Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\drivers\drv_f4a.h">
       <Filter>Header Files\Export Headers\NSF Driver Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\drivers\drv_fds.h">
@@ -1602,6 +1611,7 @@
     <None Include="Dn-FamiTracker.reg" />
     <None Include="res\export_report.htm" />
     <None Include="Source\drivers\asm\apu.s" />
+    <None Include="Source\drivers\asm\f4a.s" />
     <None Include="Source\drivers\asm\effects.s" />
     <None Include="Source\drivers\asm\fds.s" />
     <None Include="Source\drivers\asm\init.s" />

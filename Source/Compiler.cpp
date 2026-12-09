@@ -19,6 +19,7 @@
 */
 
 #include <map>
+#include <algorithm>
 #include <vector>
 #include "stdafx.h"
 #include "version.h"		// // //
@@ -28,6 +29,8 @@
 #include "Instrument2A03.h"		// // //
 #include "InstrumentFDS.h"		// // //
 #include "InstrumentN163.h"		// // //
+#include "InstrumentF4A.h"
+#include "Nsfp.h"
 #include "PatternCompiler.h"
 #include "DSample.h"		// // //
 #include "Compiler.h"
@@ -125,6 +128,7 @@ const size_t CH_MAP[] = {
 	17,								// FDS
 	21, 22, 23, 24, 25, 26,			// VRC7
 	18, 19, 20,						// S5B
+	28,								// F4A (after DPCM)
 };
 
 // Enable this to simulate NSF driver export multichip for assembly, which enables all chips internally
@@ -164,7 +168,13 @@ CCompiler::CCompiler(CFamiTrackerDoc *pDoc, CCompilerLog *pLogger) :
 	CCompiler::pCompiler = this;
 
 	m_iActualChip = m_pDocument->GetExpansionChip();		// // //
-	m_bMultiChip = ((m_iActualChip & (m_iActualChip - 1)) != 0);
+	// F4A is not an NSF expansion chip: it is the extra channel after DPCM of the F4A drivers.
+	// "Multichip" means the driver with the channel enable table, which F4A needs as soon as another chip is used.
+	m_bF4A = (m_iActualChip & SNDCHIP_F4A) != 0;
+	const unsigned char NsfChips = m_iActualChip & ~SNDCHIP_F4A;
+	m_bMultiChip = ((NsfChips & (NsfChips - 1)) != 0) || (m_bF4A && NsfChips != 0);
+	m_bWriteF4ASidecar = true;
+	m_bExportDone = false;
 	m_iActualNamcoChannels = m_pDocument->GetNamcoChannels();
 }
 
@@ -356,7 +366,69 @@ void CCompiler::ExportNSF(LPCTSTR lpszFileName, int MachineType)
 	// Done
 	OutputFile.Close();
 
+	// F4A: the sample bank goes next to the NSF with the same name
+	if (m_bF4A && m_bWriteF4ASidecar && !m_vF4APvi.empty()) {
+		CString PviName(lpszFileName);
+		const int Dot = PviName.ReverseFind(_T('.'));
+		const int Sep = std::max(PviName.ReverseFind(_T('\\')), PviName.ReverseFind(_T('/')));
+		if (Dot > Sep)
+			PviName = PviName.Left(Dot);
+		PviName += _T(".pvi");
+		CFile PviFile;
+		if (!OpenFile(PviName, PviFile)) {
+			Print("Error: Could not write the PVI file\n");
+			Cleanup();
+			return;
+		}
+		PviFile.Write(&m_vF4APvi[0], static_cast<UINT>(m_vF4APvi.size()));
+		PviFile.Close();
+		Print(" * F4A sample bank written next to the NSF (%i bytes)\n", static_cast<int>(m_vF4APvi.size()));
+	}
+
+	m_bExportDone = true;
 	Cleanup();
+}
+
+void CCompiler::ExportNSFP(LPCTSTR lpszFileName, int MachineType)
+{
+	// Export an NSF to a temporary file next to the target, then wrap it (and the PVI) into the NSFP container
+	CString TempName(lpszFileName);
+	TempName += _T(".tmp");
+
+	m_bWriteF4ASidecar = false;
+	m_bExportDone = false;
+	ExportNSF(TempName, MachineType);
+	m_bWriteF4ASidecar = true;
+
+	if (!m_bExportDone) {
+		DeleteFile(TempName);
+		return;
+	}
+
+	Nsfp::Bytes Nsf;
+	{
+		CFile In;
+		if (!In.Open(TempName, CFile::modeRead | CFile::shareDenyWrite)) {
+			Print("Error: Could not read back the temporary NSF\n");
+			DeleteFile(TempName);
+			return;
+		}
+		Nsf.resize(static_cast<size_t>(In.GetLength()));
+		if (!Nsf.empty())
+			In.Read(&Nsf[0], static_cast<UINT>(Nsf.size()));
+	}
+	DeleteFile(TempName);
+
+	const Nsfp::Bytes Out = Nsfp::Build(Nsf, m_vF4APvi);
+
+	CFile OutputFile;
+	if (!OpenFile(lpszFileName, OutputFile)) {
+		Print("Error: Could not open output file\n");
+		return;
+	}
+	OutputFile.Write(&Out[0], static_cast<UINT>(Out.size()));
+	OutputFile.Close();
+	Print("NSFP written, total file size: %i bytes\n", static_cast<int>(Out.size()));
 }
 
 void CCompiler::ExportNSFE(LPCTSTR lpszFileName, int MachineType)		// // //
@@ -1357,7 +1429,7 @@ void CCompiler::CreateHeader(stNSFHeader *pHeader, int MachineType, unsigned int
 
 	// Allow PAL or dual tunes only if no expansion chip is selected
 	// Expansion chips weren't available in PAL areas
-	if (m_iActualChip == SNDCHIP_NONE) {
+	if ((m_iActualChip & ~SNDCHIP_F4A) == SNDCHIP_NONE) {
 		switch (MachineType) {
 			case 0:	// NTSC
 				pHeader->Flags = 0x00;
@@ -1375,7 +1447,7 @@ void CCompiler::CreateHeader(stNSFHeader *pHeader, int MachineType, unsigned int
 	}
 
 	// Expansion chip
-	pHeader->SoundChip = m_iActualChip;		// // //
+	pHeader->SoundChip = m_iActualChip & ~SNDCHIP_F4A;		// // // F4A has no NSF expansion bit
 
 	pHeader->NSF2Flags = NSF2Flags;
 	pHeader->NSFDataLength[0] = 0;		// !! !! Allow this to be overwritten
@@ -1795,7 +1867,20 @@ bool CCompiler::CompileData(bool bUseNSFDRV, bool bUseAllExp)
 	// // // Full chip export
 
 	// Select driver and channel order
-	switch (m_iActualChip) {
+	m_vF4APvi.clear();
+	if (m_bF4A) {
+		if (m_bMultiChip) {
+			m_pDriverData = &DRIVER_PACK_ALLF4A;
+			m_iVibratoTableLocation = VIBRATO_TABLE_LOCATION_ALLF4A;
+			Print(" * F4A and other expansion chips enabled\n");
+		}
+		else {
+			m_pDriverData = &DRIVER_PACK_F4A;
+			m_iVibratoTableLocation = VIBRATO_TABLE_LOCATION_F4A;
+			Print(" * F4A enabled\n");
+		}
+	}
+	else switch (m_iActualChip) {
 		case SNDCHIP_NONE:
 			m_pDriverData = &DRIVER_PACK_2A03;
 			m_iVibratoTableLocation = VIBRATO_TABLE_LOCATION_2A03;
@@ -1876,9 +1961,11 @@ bool CCompiler::CompileData(bool bUseNSFDRV, bool bUseAllExp)
 		m_vChanOrder.push_back(Channel);
 	}
 	m_vChanOrder.push_back(CHANID_DPCM);
+	if (m_bF4A)
+		m_vChanOrder.push_back(m_pDocument->GetChannelIndex(CHANID_F4A));		// F4A is the last channel, after DPCM
 
 	// used for .asm and .nsf multichip export
-	m_vChanEnable.resize(CHANNELS - 1);		// not counting MMC5 PCM
+	m_vChanEnable.resize(CHANNELS - 2 + (m_bF4A ? 1 : 0));		// not counting MMC5 PCM, and F4A unless it is used
 	std::fill(m_vChanEnable.begin(), m_vChanEnable.end(), 0);
 
 	for (const int x : m_vChanOrder) {
@@ -1895,6 +1982,9 @@ bool CCompiler::CompileData(bool bUseNSFDRV, bool bUseAllExp)
 
 	// Scan and optimize song
 	ScanSong();
+
+	if (m_bF4A && !CheckF4AInstruments())
+		return false;
 
 	Print("Building music data...\n");
 
@@ -2086,6 +2176,42 @@ void CCompiler::ScanSong()
 			}
 		}
 	}
+}
+
+bool CCompiler::CheckF4AInstruments()
+{
+	// The chip has one sample bank: all F4A instruments in use must have the same PVI file, and a sample that exists.
+	m_vF4APvi.clear();
+	int First = -1;
+
+	for (unsigned int i = 0; i < m_iInstruments; ++i) {
+		const int Index = m_iAssignedInstruments[i];
+		if (m_pDocument->GetInstrumentType(Index) != INST_F4A)
+			continue;
+		auto pInst = std::static_pointer_cast<CInstrumentF4A>(m_pDocument->GetInstrument(Index));
+
+		unsigned int Start, End;
+		if (!pInst->HasPvi() || !pInst->GetEntry(pInst->GetSample(), Start, End)) {
+			Print("Error: F4A instrument %02X has no PVI file or a sample number that is not in it.\n", Index);
+			theApp.DisplayMessage(_T("An F4A instrument in use has no PVI file or a sample number that is not in it."), 0, 0);
+			return false;
+		}
+
+		const unsigned char *pData = pInst->GetPviData();
+		const size_t Size = pInst->GetPviSize();
+		if (First < 0) {
+			First = Index;
+			m_vF4APvi.assign(pData, pData + Size);
+		}
+		else if (m_vF4APvi.size() != Size || memcmp(&m_vF4APvi[0], pData, Size) != 0) {
+			Print("Error: F4A instruments %02X and %02X have different PVI files. An NSF can only carry one.\n", First, Index);
+			theApp.DisplayMessage(_T("The F4A instruments in use have different PVI files. An NSF can only carry one."), 0, 0);
+			m_vF4APvi.clear();
+			return false;
+		}
+	}
+
+	return true;
 }
 
 bool CCompiler::IsInstrumentInPattern(int index) const

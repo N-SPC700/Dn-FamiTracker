@@ -90,6 +90,8 @@ set(DNNSF_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Source/drivers")
 add_custom_command(
     OUTPUT  ${DNNSF_SRC_DIR}/drv_2a03.h
             ${DNNSF_SRC_DIR}/drv_all.h
+            ${DNNSF_SRC_DIR}/drv_allf4a.h
+            ${DNNSF_SRC_DIR}/drv_f4a.h
             ${DNNSF_SRC_DIR}/drv_fds.h
             ${DNNSF_SRC_DIR}/drv_mmc5.h
             ${DNNSF_SRC_DIR}/drv_n163.h
@@ -102,6 +104,7 @@ add_custom_command(
             ${DNNSF_SRC_DIR}/asm/effects.s
             ${DNNSF_SRC_DIR}/asm/instrument.s
             ${DNNSF_SRC_DIR}/asm/apu.s
+            ${DNNSF_SRC_DIR}/asm/f4a.s
             ${DNNSF_SRC_DIR}/asm/vrc6.s
             ${DNNSF_SRC_DIR}/asm/vrc7.s
             ${DNNSF_SRC_DIR}/asm/mmc5.s

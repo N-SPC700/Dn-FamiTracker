@@ -576,6 +576,17 @@ ft_load_instrument:
 .endif
 	dey		;;; ;; ;
 
+.if .defined(USE_F4A)
+	cpx #F4A_OFFSET					; F4A only remembers where its instrument record is
+	bne :+
+	lda var_Temp_Pointer
+	sta var_f4a_InstLo
+	lda var_Temp_Pointer + 1
+	sta var_f4a_InstHi
+	ldy var_Temp
+	rts
+:
+.endif
 	; Jump to the instrument setup routine
 	;;; ;; ; only vrc7 does not use sequence instrument
 	lda ft_channel_type, x

@@ -48,6 +48,7 @@ protected:
 	static LPCTSTR NSF_FILTER[2];
 	static LPCTSTR NSFE_FILTER[2];		// // //
 	static LPCTSTR NSF2_FILTER[2];		// !! !!
+	static LPCTSTR NSFP_FILTER[2];
 	static LPCTSTR NES_FILTER[2];
 	static LPCTSTR RAW_FILTER[2];
 	static LPCTSTR DPCMS_FILTER[2];
@@ -63,6 +64,7 @@ protected:
 	void CreateNSF();
 	void CreateNSFe();		// // //
 	void CreateNSF2();		// !! !!
+	void CreateNSFP();		// NSF + F4A sample bank
 	void CreateNES();
 	void CreateBIN();
 	void CreatePRG();

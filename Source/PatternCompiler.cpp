@@ -259,12 +259,18 @@ void CPatternCompiler::CompileData(int Track, int Pattern, int Channel, bool bUs
 		}
 		else 
 */
+		// F4A instrument records are only for the F4A channel, and the F4A channel only reads F4A instrument records
+		const bool F4AInstMismatch = (m_pDocument->GetExpansionChip() & SNDCHIP_F4A) && ChanNote.Instrument < MAX_INSTRUMENTS &&
+			((ChanID == CHANID_F4A) != (m_pDocument->GetInstrumentType(ChanNote.Instrument) == INST_F4A));
+
 		if (Note != HALT && Note != RELEASE) {		// // //
 			if (Instrument != LastInstrument && Instrument < MAX_INSTRUMENTS) {
 				LastInstrument = Instrument;
 				// Write instrument change command
 				//if (Channel < InstrChannels) {
-				if (ChanID != CHANID_DPCM) {		// Skip DPCM
+				if (F4AInstMismatch) {		// the warning for an incompatible instrument has been printed above
+				}
+				else if (ChanID != CHANID_DPCM) {		// Skip DPCM
 					WriteDuration();
 #ifdef PACKED_INST_CHANGE
 					if (Instrument < 0x10)
@@ -359,6 +365,19 @@ void CPatternCompiler::CompileData(int Track, int Pattern, int Channel, bool bUs
 			}
 
 			unsigned char EffParam = ChanNote.EffParam[j];
+
+			// The F4A channel has no pitch, volume slide or duty state in the driver: only the effects that
+			// act on the song, the note cut and the note release are exported. (EF_DELAY is handled above.)
+			if (ChanID == CHANID_F4A) {
+				switch (Effect) {
+				case EF_NONE: case EF_DELAY: case EF_SPEED: case EF_JUMP: case EF_SKIP: case EF_HALT:
+				case EF_NOTE_CUT: case EF_NOTE_RELEASE: case EF_GROOVE:
+					break;
+				default:
+					Print("         Warning: Effect not supported on the F4A channel is not exported (on row %i, channel %i, pattern %i)\n", i, Channel, Pattern);
+					Effect = EF_NONE;
+				}
+			}
 			
 			if (Effect > 0) {
 				WriteDuration();

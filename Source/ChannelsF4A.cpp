@@ -30,7 +30,6 @@
 #include "ChannelsF4A.h"
 #include "InstHandler.h"
 #include "InstHandlerF4A.h"
-#include <cmath>
 
 // Registers: $41E0 control, $41E1 pan, $41E2/3 start, $41E4/5 end, $41E9/A Delta-N, $41EB level.
 // Key on (same order as FMP v4 and the ppmck / NSD.Lib drivers):
@@ -39,7 +38,6 @@
 // Pitch is multiplicative: Delta-N = D * 2^((note - o5 C) / 12), o5 = the original speed.
 
 static const uint16_t F4A_CTRL = 0x41E0;
-static const int F4A_BASE_NOTE = 5 * NOTE_RANGE;		// o5 C (MIDI_NOTE(5, C))
 
 CChannelHandlerF4A::CChannelHandlerF4A() :
 	CChannelHandler(0xFFFF, 0x0F),
@@ -113,9 +111,7 @@ void CChannelHandlerF4A::KeyOn()
 	// the chip reads its samples from the PVI data window of the current instrument
 	m_pAPU->SetF4ASampleData(pInst->GetSampleData(), pInst->GetSampleDataSize());
 
-	unsigned int D = pInst->GetDeltaN() ? pInst->GetDeltaN() : pInst->GetDefaultDeltaN();
-	double Delta = D * std::pow(2.0, (m_iNote - F4A_BASE_NOTE) / 12.0);
-	unsigned int DeltaN = Delta >= 65535.0 ? 0xFFFF : static_cast<unsigned int>(Delta + 0.5);
+	unsigned int DeltaN = CInstrumentF4A::CalculateDeltaN(pInst->GetEffectiveDeltaN(), m_iNote);
 
 	int Level = CalculateVolume() * 17;		// 0..15 -> 0..255
 

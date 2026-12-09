@@ -137,6 +137,8 @@ add_executable(${exe}
         # NSF driver binaries
         Source/drivers/drv_2a03.h
         Source/drivers/drv_all.h
+        Source/drivers/drv_allf4a.h
+        Source/drivers/drv_f4a.h
         Source/drivers/drv_fds.h
         Source/drivers/drv_mmc5.h
         Source/drivers/drv_n163.h
@@ -374,6 +376,7 @@ add_executable(${exe}
         Source/InstrumentS5B.h
         Source/InstrumentF4A.cpp
         Source/InstrumentF4A.h
+        Source/Nsfp.h
         Source/InstrumentVRC6.cpp
         Source/InstrumentVRC6.h
         Source/InstrumentVRC7.cpp

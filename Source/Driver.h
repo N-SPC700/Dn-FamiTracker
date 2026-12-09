@@ -66,6 +66,8 @@ const char NSF_CALLER_BIN_VRC6[] = {
 #include "drivers/drv_n163.h"
 #include "drivers/drv_s5b.h"		// // //
 #include "drivers/drv_all.h"		// // //
+#include "drivers/drv_f4a.h"
+#include "drivers/drv_allf4a.h"
 
 struct driver_t {
 	const unsigned char* nsfdrv;
@@ -182,4 +184,30 @@ const driver_t DRIVER_PACK_ALL = {		// // //
 	sizeof(DRIVER_FREQ_TABLE_ALL) / sizeof(int),
 	DRIVER_RELOC_ADR_ALL,
 	sizeof(DRIVER_RELOC_ADR_ALL) / sizeof(int),
+};
+
+const driver_t DRIVER_PACK_F4A = {		// F4A, no other expansion chip
+	NSFDRV_F4A,
+	sizeof(NSFDRV_F4A),
+	DRIVER_F4A,
+	sizeof(DRIVER_F4A),
+	DRIVER_RELOC_WORD_F4A,
+	sizeof(DRIVER_RELOC_WORD_F4A) / sizeof(int),
+	DRIVER_FREQ_TABLE_F4A,
+	sizeof(DRIVER_FREQ_TABLE_F4A) / sizeof(int),
+	DRIVER_RELOC_ADR_F4A,
+	sizeof(DRIVER_RELOC_ADR_F4A) / sizeof(int),
+};
+
+const driver_t DRIVER_PACK_ALLF4A = {		// F4A together with any other expansion chip
+	NSFDRV_ALLF4A,
+	sizeof(NSFDRV_ALLF4A),
+	DRIVER_ALLF4A,
+	sizeof(DRIVER_ALLF4A),
+	DRIVER_RELOC_WORD_ALLF4A,
+	sizeof(DRIVER_RELOC_WORD_ALLF4A) / sizeof(int),
+	DRIVER_FREQ_TABLE_ALLF4A,
+	sizeof(DRIVER_FREQ_TABLE_ALLF4A) / sizeof(int),
+	DRIVER_RELOC_ADR_ALLF4A,
+	sizeof(DRIVER_RELOC_ADR_ALLF4A) / sizeof(int),
 };

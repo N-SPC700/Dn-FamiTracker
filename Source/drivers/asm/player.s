@@ -164,6 +164,10 @@ ft_loop_fx_state:
 	lda ft_channel_type, x
 	cmp #CHAN_DPCM
 	beq @BeginRelease	; 0CC: check
+.if .defined(USE_F4A)
+	cmp #CHAN_F4A
+	beq @BeginRelease
+.endif
 	lda #$00
 .endif
 	sta var_ch_PortaToLo, x
@@ -198,6 +202,15 @@ ft_loop_fx_state:
 .if .defined(USE_DPCM)
 	lda ft_channel_type, x
 	cmp #CHAN_DPCM
+	bne :+
+	lda #$FF
+	sta var_ch_Note, x
+	bmi @BeginTranspose			; always
+:
+.endif
+.if .defined(USE_F4A)
+	lda ft_channel_type, x
+	cmp #CHAN_F4A
 	bne :+
 	lda #$FF
 	sta var_ch_Note, x
@@ -322,6 +335,9 @@ ft_update_ext:		;; Patch
 	jsr ft_update_s5b
 .endif
 .endif
+.if .defined(USE_F4A)
+	jsr ft_update_f4a
+.endif
 
 END:		; End of music routine, return
 	rts
@@ -423,6 +439,15 @@ ft_read_note:
 :
 .endif
 
+.if .defined(USE_F4A)
+	cpx #F4A_OFFSET						; F4A has no volume slide, the arrays of the other channels do not cover it
+	bne :+
+	lda var_ch_VolDefault, x
+	sta var_ch_VolColumn, x
+	jsr ft_set_trigger
+	jmp @ReadIsDone
+:
+.endif
 	lda var_ch_VolSlide, x
 	bne :+
 	lda var_ch_VolDefault, x
@@ -522,6 +547,14 @@ ft_read_note:
 	jmp @ReadIsDone
 :
 .endif
+.if .defined(USE_F4A)
+	cpx #F4A_OFFSET
+	bne :+
+	lda #$FF
+	sta var_ch_Note, x
+	jmp @ReadIsDone
+:
+.endif
 	lda var_ch_State, x
 	and #STATE_RELEASE
 	bne @JumpToDone
@@ -555,6 +588,12 @@ ft_read_note:
 	jmp @ReadIsDone
 :   lda #$00
 .endif
+.if .defined(USE_F4A)
+	cpx #F4A_OFFSET
+	bne :+
+	jmp @ReadIsDone
+:   lda #$00
+.endif
 	sta var_ch_Volume, x
 	sta var_ch_PortaToLo, x
 	sta var_ch_PortaToHi, x
@@ -573,6 +612,10 @@ ft_read_note:
 	and #$78
 	sta var_ch_VolColumn, x
 	sta var_ch_VolDefault, x			;;; ;; ;
+.if .defined(USE_F4A)
+	cpx #F4A_OFFSET						; no volume slide on F4A
+	beq :+
+.endif
 	lda	var_VolumeSlideStarted			;; ;; !! kill volume slide upon new volume
 	bne :+
 	lda var_ch_VolSlideTarget, x
@@ -1462,6 +1505,13 @@ ft_translate_freq:
 	cmp #CHAN_DPCM				; ;; ;;;
 	bne :+
 	jmp StoreDPCM
+:
+.endif
+.if .defined(USE_F4A)
+	cpx #F4A_OFFSET				; F4A reads the note itself
+	bne :+
+	pla
+	rts
 :
 .endif
 

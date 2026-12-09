@@ -24,6 +24,7 @@
 #include "ModuleException.h"
 #include "Chunk.h"
 #include "DocumentFile.h"
+#include <cmath>
 
 /*
  * class CInstrumentF4A
@@ -236,10 +237,34 @@ bool CInstrumentF4A::LoadFile(CInstrumentFile *pFile, int iVersion)
 	return true;
 }
 
+unsigned int CInstrumentF4A::CalculateDeltaN(unsigned int D, int Note)
+{
+	double Delta = D * std::pow(2.0, (Note - BASE_NOTE) / 12.0);
+	return Delta >= 65535.0 ? 0xFFFF : static_cast<unsigned int>(Delta + 0.5);
+}
+
+unsigned int CInstrumentF4A::GetEffectiveDeltaN() const
+{
+	return m_iDeltaN ? m_iDeltaN : GetDefaultDeltaN();
+}
+
+// NSF driver record (see drivers/asm/f4a.s): the type byte, the start and end of the sample (32-byte units,
+// as the chip takes them), the pan register value, then the Delta-N of every note 0..95 (16 bit each),
+// so that the 6502 driver only has to look them up.
+// The sample data itself is not part of the record: it is the PVI file that goes next to the NSF (or into an NSFP).
 int CInstrumentF4A::Compile(CChunk *pChunk, int Index)
 {
-	// NSF export is not supported yet (stage 2): nothing is stored.
-	return 0;
+	unsigned int Start = 0, End = 0;
+	GetEntry(m_iSample, Start, End);		// the compiler has checked that the entry exists
+
+	pChunk->StoreByte(11);		// CHAN_F4A in the driver
+	pChunk->StoreWord(static_cast<unsigned short>(Start));
+	pChunk->StoreWord(static_cast<unsigned short>(End));
+	pChunk->StoreByte(GetPanRegister());
+	const unsigned int D = GetEffectiveDeltaN();
+	for (int Note = 0; Note < 96; ++Note)
+		pChunk->StoreWord(static_cast<unsigned short>(CalculateDeltaN(D, Note)));
+	return NSF_RECORD_SIZE;
 }
 
 bool CInstrumentF4A::CanRelease() const

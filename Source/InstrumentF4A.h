@@ -39,6 +39,8 @@ public:
 	bool	CanRelease() const override;
 
 	static const int MAX_SAMPLES = 128;
+	static const int BASE_NOTE = 5 * 12;		// o5 C: the note that plays at the original speed (Delta-N = D)
+	static const int NSF_RECORD_SIZE = 6 + 2 * 96;		// see Compile()
 	static const unsigned int MAX_PVI_SIZE = 0x7FFFF;		// 512 KiB - 1: fits one module block read and 64 instruments fit the 50 MB block limit
 
 	// Replaces the PVI file; returns false (and keeps the old one) if it is not a valid PVI2.
@@ -59,6 +61,10 @@ public:
 	int		GetPan() const;		// 0..3
 	void	SetPan(int Pan);
 	unsigned char GetPanRegister() const;		// value for $41E1
+
+	// Delta-N of a note (0-based, o0 C = 0) for the base Delta-N D: D * 2^((Note - BASE_NOTE) / 12), saturated to 0xFFFF
+	static unsigned int CalculateDeltaN(unsigned int D, int Note);
+	unsigned int GetEffectiveDeltaN() const;		// the instrument's Delta-N, or the PVI default if it is 0
 
 protected:
 	void	CloneFrom(const CInstrument *pInst) override;

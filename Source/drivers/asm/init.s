@@ -6,6 +6,14 @@
 ; x = ntsc/pal
 ;
 ft_music_init:
+.if .defined(USE_F4A)
+	pha									; the song loading may select an instrument (row skip)
+	lda #$00
+	sta var_f4a_InstLo
+	sta var_f4a_InstHi
+	sta var_f4a_Playing
+	pla
+.endif
 	asl a
 	jsr ft_load_song
 	; Kill APU registers
@@ -93,6 +101,24 @@ ft_music_init:
 .endif
 	lda #$80
 	sta var_ch_Note, x
+.endif
+
+.if .defined(USE_F4A)
+	; F4A: the channel is after DPCM, so the loops above do not initialize it
+	lda #$00
+	sta var_ch_NoteCut + F4A_OFFSET
+	sta var_ch_NoteRelease + F4A_OFFSET
+	sta var_ch_Transpose + F4A_OFFSET
+	sta var_ch_VolDelay + F4A_OFFSET
+	sta var_ch_State + F4A_OFFSET
+	sta var_ch_Trigger + F4A_OFFSET
+	lda #$7F
+	sta var_ch_VolColumn + F4A_OFFSET
+	sta var_ch_VolDefault + F4A_OFFSET
+	lda #$80
+	sta var_ch_Note + F4A_OFFSET
+	lda #$01							; F4A RESET: stop a sample left over from the previous song
+	sta $41E0
 .endif
 
 .if .defined(USE_VRC6)
@@ -240,7 +266,11 @@ ft_load_song:
 	lda #(CH_COUNT_2A03 + CH_COUNT_VRC6 + CH_COUNT_MMC5 + CH_COUNT_FDS + CH_COUNT_VRC7 + CH_COUNT_S5B)
 .endif
 	sta var_EffChannels
+.if .defined(USE_F4A)
+	adc #$02							; DPCM and F4A
+.else
 	adc #$01
+.endif
 	sta var_AllChannels
 
 .if .defined(USE_N163)

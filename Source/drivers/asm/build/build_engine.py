@@ -41,6 +41,7 @@ def build(chip: str):
     print("Building NSF driver for " + chip + "...")
 
     package = "" if HEADERLESS else "-D PACKAGE"
+    cfgsuffix = "_wram" if "F4A" in chip else ""		# F4A variants keep the echo buffer in WRAM at $6000"
     hdrless = "_hdrless" if HEADERLESS else ""
 
     # compile assembly to object
@@ -54,13 +55,13 @@ def build(chip: str):
 
     # compile object with shifted memory config to determine pointer locations
     out = subprocess.run(f"ld65 -o c0_{chip}{hdrless}.bin \
-        driver_{chip}{hdrless}.o -C c0.cfg",
+        driver_{chip}{hdrless}.o -C c0{cfgsuffix}.cfg",
         shell=True, capture_output=True, text=True)
     print(out.stdout, end="")
     print(out.stderr, end="")
 
     out = subprocess.run(f"ld65 -o c1_{chip}{hdrless}.bin \
-        driver_{chip}{hdrless}.o -C c1.cfg",
+        driver_{chip}{hdrless}.o -C c1{cfgsuffix}.cfg",
         shell=True, capture_output=True, text=True)
     print(out.stdout, end="")
     print(out.stderr, end="")
@@ -183,6 +184,9 @@ def build(chip: str):
         if chip == "ALL":
             drv.write("\n\nconst int FT_UPDATE_EXT_ADR = 0x%X;" % pos["UPDATE_EXT"])
             drv.write("\n\nconst int FT_CH_ENABLE_ADR = 0x%X;" % pos["CH_ENABLE"])
+        if chip == "ALLF4A":
+            drv.write("\n\nconst int FT_UPDATE_EXT_ADR_ALLF4A = 0x%X;" % pos["UPDATE_EXT"])
+            drv.write("\n\nconst int FT_CH_ENABLE_ADR_ALLF4A = 0x%X;" % pos["CH_ENABLE"])
         drv.write("\n")
 
     # remove temp files
@@ -208,15 +212,20 @@ if __name__ == '__main__':
     CODE:     load = PRG, type = rw;
     }"""
 
-    with open("c0.cfg", "w", newline='') as cfgfile:
-        cfgfile.write(cfgstr % 0xC000)
+    wramcfgstr = cfgstr.replace('''    PRG:''', '''    WRAM: start = $6000, size = $2000, type = rw, file = "";
+    PRG:''').replace('''    CODE:''', '''    WRAM:     load = WRAM, type = bss;
+    CODE:''')
 
-    with open("c1.cfg", "w", newline='') as cfgfile:
-        cfgfile.write(cfgstr % 0xC100)
+    for suffix, text in (("", cfgstr), ("_wram", wramcfgstr)):
+        with open(f"c0{suffix}.cfg", "w", newline='') as cfgfile:
+            cfgfile.write(text % 0xC000)
+
+        with open(f"c1{suffix}.cfg", "w", newline='') as cfgfile:
+            cfgfile.write(text % 0xC100)
 
     subprocess.run("mkdir drivers", shell=True)
 
-    chips = ["2A03", "VRC6", "VRC7", "FDS", "MMC5", "N163", "S5B", "ALL"]
+    chips = ["2A03", "VRC6", "VRC7", "FDS", "MMC5", "N163", "S5B", "ALL", "F4A", "ALLF4A"]
 
     if SINGLE_THREAD:
         for chip in chips:
@@ -227,8 +236,9 @@ if __name__ == '__main__':
             p.map(build, chips)
 
     if not DEBUG:
-        os.remove("c1.cfg")
-        os.remove("c0.cfg")
+        for suffix in ("", "_wram"):
+            os.remove(f"c1{suffix}.cfg")
+            os.remove(f"c0{suffix}.cfg")
 
     end_time = time.time()
 

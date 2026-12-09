@@ -113,6 +113,7 @@ public:
 	void	ExportNSF(LPCTSTR lpszFileName, int MachineType);
 	void	ExportNSFE(LPCTSTR lpszFileName, int MachineType);		// // //
 	void	ExportNSF2(LPCTSTR lpszFileName, int MachineType);		// // //
+	void	ExportNSFP(LPCTSTR lpszFileName, int MachineType);		// NSF + F4A sample bank in one file
 	void	ExportNES(LPCTSTR lpszFileName, bool EnablePAL);
 	void	ExportBIN(LPCTSTR lpszBIN_File, LPCTSTR lpszDPCM_File, int MachineType, bool ExtraData);
 	void	ExportPRG(LPCTSTR lpszFileName, bool EnablePAL);
@@ -152,6 +153,7 @@ private:
 	int		GetSampleIndex(int SampleNumber);
 	bool	IsPatternAddressed(unsigned int Track, int Pattern, int Channel) const;
 	bool	IsInstrumentInPattern(int index) const;
+	bool	CheckF4AInstruments();		// the F4A instruments in use must share one valid PVI
 
 	void	CreateMainHeader(bool UseAllExp);
 	void	CreateSequenceList();
@@ -325,6 +327,10 @@ private:
 	unsigned char	m_iActualChip;
 	int				m_iActualNamcoChannels;
 	bool			m_bMultiChip;
+	bool			m_bF4A;					// the module uses the F4A chip
+	std::vector<unsigned char> m_vF4APvi;	// the PVI file shared by the F4A instruments in use
+	bool			m_bWriteF4ASidecar;		// ExportNSF also writes the .pvi next to the NSF
+	bool			m_bExportDone;			// set by ExportNSF when the file has been written
 
 	// Optimization
 	CMap<UINT, UINT, CChunk*, CChunk*> m_PatternMap;

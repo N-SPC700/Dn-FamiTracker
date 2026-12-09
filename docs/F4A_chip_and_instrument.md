@@ -2,8 +2,9 @@
 
 F4A is a fictional expansion chip: one mono channel, YM2608 ADPCM-B-like playback,
 registers `$41E0`-`$41EF`. Module files that enable F4A cannot be opened by builds
-without F4A support. NSF/NES/BIN export of such modules is not supported yet
-(there is no 6502 driver); the export dialog refuses them.
+without F4A support. Such modules can be exported as NSF (with the sample bank as a
+`.pvi` file of the same name next to it) and as NSFP (the NSF and the PVI in one file),
+see "NSF export" below. The other export formats refuse them.
 
 ## Identifiers
 
@@ -40,6 +41,24 @@ address 2 MiB). It keeps module files readable:
 
 For comparison, the YM2608's own ADPCM RAM is 256 KiB. Larger banks have to be split
 across instruments.
+
+## NSF export
+
+- F4A is the last channel of the NSF driver, after DPCM (driver variants `F4A` and, together with
+  any other expansion chip, `ALLF4A`). The NSF header does not get an expansion bit for it.
+  The `ALLF4A` driver keeps its echo buffer in WRAM (`$6000`-`$7FFF`), so the NSF needs a player
+  with that WRAM (and an F4A player for the chip).
+- The F4A instruments in use must all have the same PVI file (the chip has one sample bank), and
+  their sample number must exist in it; otherwise the export stops with an error.
+- Each instrument becomes a record with the sample's start and end, the pan register and the
+  Delta-N of every note 0..95, calculated with the same formula as the playback in the tracker
+  (`D * 2^((note - o5 C) / 12)`, rounded, at most `0xFFFF`).
+- The key on, note cut and note release writes are the same as in the tracker playback.
+- Effects on the F4A channel: only the song effects (speed, tempo, groove, jump, skip, halt),
+  delay (`Gxx`), note cut (`Sxx`) and note release (`Lxx`) are exported. Others are left out
+  and a warning is printed to the export log.
+- NSF: `name.nsf` + `name.pvi`. NSFP: one file with an `NSF ` chunk and an `F4A ` chunk.
+  NSFe, NSF2, NES, BIN, PRG, ASM and custom exporters refuse modules that use F4A.
 
 ## Text export / import
 
