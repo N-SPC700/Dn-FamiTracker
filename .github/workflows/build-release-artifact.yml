@@ -54,6 +54,8 @@ jobs:
   publish-build:
     needs: build-matrix-publish
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - name: Download binaries
         uses: actions/download-artifact@main
