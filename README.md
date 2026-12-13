@@ -35,21 +35,6 @@ the nth derivative of the original FamiTracker program.
 - GitHub Actions automated builds:
 	- [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/Dn-Programming-Core-Management/Dn-FamiTracker/build-artifact.yml?logo=github&style=flat-square)](https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker/actions/workflows/build-artifact.yml)
 
-### AppVeyor CI build notice
-
-- Due to delayed AppVeyor reintegration, builds for commits `dc4c9e86` to
-  `21413603` are not available.
-- Due to delayed AppVeyor branch reconfiguration, builds for commits `bc46c86c`
-  to `a591d154` are not available.
-- Due to less reliability, AppVeyor builds beyond `2c997736` are not available.
-
-### Legacy AppVeyor automated builds
-
-- Legacy AppVeyor automated D.P.C.M. builds:
-	- [![AppVeyor](https://img.shields.io/appveyor/build/Gumball2415/dn-famitracker?logo=appveyor&style=flat-square)](https://ci.appveyor.com/project/Gumball2415/dn-famitracker/history)
-- Legacy AppVeyor Gumball2415 builds:
-	- [![AppVeyor](https://img.shields.io/appveyor/build/Gumball2415/dn-famitracker-legacy?logo=appveyor&style=flat-square)](https://ci.appveyor.com/project/Gumball2415/dn-famitracker-legacy/history)
-
 ## Licenses
 
 The application is distributed under the
