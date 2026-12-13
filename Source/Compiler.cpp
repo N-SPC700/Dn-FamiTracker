@@ -1296,7 +1296,9 @@ char *CCompiler::LoadDriver(const driver_t *pDriver, unsigned short Origin) cons
 	size_t ptr = 0;
 
 	if (m_bMultiChip) {		// // // special processing for multichip
-		ptr = FT_UPDATE_EXT_ADR;
+		// the F4A multichip driver is a different build, so its patch addresses differ
+		const bool bAllF4A = (pDriver == &DRIVER_PACK_ALLF4A);
+		ptr = bAllF4A ? FT_UPDATE_EXT_ADR_ALLF4A : FT_UPDATE_EXT_ADR;
 		// patch ft_update_ext
 		for (int i = 0; i < 6; ++i) {
 			ASSERT(pData[ptr] == 0x20); // jsr
@@ -1311,7 +1313,7 @@ char *CCompiler::LoadDriver(const driver_t *pDriver, unsigned short Origin) cons
 		}
 
 		// patch ft_channel_enable
-		ptr = FT_CH_ENABLE_ADR;
+		ptr = bAllF4A ? FT_CH_ENABLE_ADR_ALLF4A : FT_CH_ENABLE_ADR;
 		for (auto x : m_vChanEnable)
 			pData[ptr++] = x;
 	}
