@@ -1,39 +1,20 @@
-![Dn-FamiTracker banner logotype](docs/dn_logo.svg)
-
-Dn-FamiTracker is a fork of 0CC-FamiTracker that incorporates numerous fixes and
-features.
-
----
-
 ## About
 
-The meaning of the name "Dn" is "Derivative n", which alludes to this fork being
-the nth derivative of the original FamiTracker program.
+Dn-FamiTracker-F4A is a fork of Dn-FamiTracker that incorporates the F4A expansion sound chip.
 
 ## Notable additions
 
-- New effects: `Nxx`, `=xx`, `Kxx`
-- Support for OPLL-as-VRC7
-- NSF 2.0 and NSFe export support
-- Fixed metadata support on NSF 2.0 and NSFe export
-- Complete text import/export
-- DPCM sample bit order reversal
-- Multitrack per-channel `.wav` export
-- More accessible DPCM pitch preview
-- More accessible VRC7 patch and envelope editing
-- Improved FDS, N163 VRC7 and 2A03 emulation
-- Restored Help manual, now under maintenance at
-  [Dn-help](https://github.com/Dn-Programming-Core-Management/Dn-help)
-- and more to come, see the
-  [release page](https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker/releases)
-  and the [changelog](CHANGELOG.md) for more info
+- Added a new expansion sound chip: F4A, a single channel repitchable ADPCM channel.
+- NSFP export for playback on NSFP-capable devices and hardware.
+- PVI import for F4A.
+
+## Additional tools
+
+PVI files and NSFP files are produced and played back externally outside of this program. Tools specifically for the F4A are available [here.](https://github.com/applesorce/nsfplay_F4A)
 
 ## Downloads
 
-- Latest release:
-	- [![Latest release](https://img.shields.io/github/v/release/Dn-Programming-Core-Management/Dn-FamiTracker?sort=semver&display_name=release&logo=github&style=flat-square)](https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker/releases/latest)
-- GitHub Actions automated builds:
-	- [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/Dn-Programming-Core-Management/Dn-FamiTracker/build-artifact.yml?logo=github&style=flat-square)](https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker/actions/workflows/build-artifact.yml)
+Check the releases tab for compiled releases.
 
 ## Licenses
 
@@ -45,6 +26,7 @@ For more details, view the [license](LICENSE.md).
 
 ## Program lineage
 
-- nyanpasu64 0CC-FamiTracker (archived): <https://github.com/nyanpasu64/j0CC-FamiTracker/>
+- "D.P.C.M" Dn-FamiTracker: <https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker/>
+- nyanpasu64 "j0CC"-FamiTracker (archived): <https://github.com/nyanpasu64/j0CC-FamiTracker/>
 - 0CC-FamiTracker: <https://github.com/HertzDevil/0CC-FamiTracker/>
 - FamiTracker: <https://famitracker.com/>
