@@ -1809,6 +1809,7 @@ bool CCompiler::CollectLabelsBankswitched(CMap<CStringA, LPCSTR, int, int> &labe
 		// Instrument data did not fit within the limit, display an error and abort?
 		Print("Error: Instrument, frame & pattern data can't fit within bank allocation, can't export file!\n");
 		Print(" * $%02X bytes used out of $3000 allowed\n", Offset + DriverSizeAndNSFDRV);
+		Print("   (driver $%X + NSFDRV $%X + instrument/sequence/DPCM data $%X, over by $%X)\n", m_iDriverSize, m_iNSFDRVSize, Offset, Offset + DriverSizeAndNSFDRV - 0x3000);
 		return false;
 	}
 
